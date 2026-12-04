@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block breadcrumb %}
-        <li class="breadcrumb-item active" aria-current="page">Edit Figure</li>
+<li class="breadcrumb-item active" aria-current="page">Modifier la parcelle</li>
 {% endblock %}
 
 {% block extra_css %}
@@ -9,337 +9,331 @@
 <style>
     :root {
         --primary: #28a745;
-        --primary-dark: #218838;
-        --secondary: #6c757d;
-        --danger: #dc3545;
-        --warning: #ffc107;
-        --light: #f8f9fa;
-        --dark: #343a40;
+        --primary-dark: #1b4332;
+        --bg-color: #f4f9f4;
     }
 
-    .page-header {
-        background: linear-gradient(135deg, var(--warning), #fd7e14);
-        color: white;
-        padding: 2rem 0;
-        text-align: center;
-        margin-bottom: 2rem;
+    body {
+        background-color: var(--bg-color);
     }
 
-    .main-container {
-        display: flex;
-        gap: 20px;
+    .edit-container {
         max-width: 1400px;
-        margin: 0 auto;
+        margin: 30px auto;
         padding: 0 20px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+        align-items: start;
     }
 
-    .map-column {
-        flex: 2;
+    /* =========================================
+       CARTE (MAP)
+       ========================================= */
+    .map-wrapper {
+        background: white;
+        border-radius: 24px;
+        padding: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        height: calc(100vh - 100px);
+        position: sticky;
+        top: 20px;
     }
-
-    #map-container {
-        height: 600px;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-
     #map {
         width: 100%;
-        height: 100%;
+        height: 100%; /* ✅ IMPORTANT pour Leaflet */
+        border-radius: 16px;
+        z-index: 1;
     }
 
-    .control-column {
-        flex: 1;
+    /* =========================================
+       PANNEAU DE CONTRÔLE
+       ========================================= */
+    .control-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
-    .form-card {
+    .bento-card {
         background: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        padding: 20px;
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        border: 1px solid #f0f0f0;
     }
 
-    .selector-group {
+    .bento-card h3 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-dark);
         margin-bottom: 20px;
-        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Sélecteurs de cultures */
+    .selector-group {
         background: #f8f9fa;
-        border-radius: 8px;
+        border-radius: 16px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid #e9ecef;
     }
-
     .selector-group h4 {
-        margin-bottom: 10px;
+        font-size: 1rem;
+        font-weight: 700;
         color: var(--primary);
+        margin-bottom: 10px;
     }
-
     .culture-select {
         width: 100%;
-        padding: 10px;
-        border: 2px solid #dee2e6;
-        border-radius: 5px;
-        margin-bottom: 10px;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: 0.2s;
     }
-
+    .culture-select:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(40,167,69,0.1);
+    }
     .btn-add {
         width: 100%;
-        padding: 10px;
+        padding: 12px;
         background: var(--primary);
         color: white;
         border: none;
-        border-radius: 5px;
+        border-radius: 12px;
         cursor: pointer;
+        font-weight: 600;
+        margin-top: 10px;
+        transition: 0.2s;
     }
-
     .btn-add:disabled {
-        background: var(--secondary);
+        background: #ced4da;
         cursor: not-allowed;
     }
 
+    /* Liste des placements */
     .placements-list {
-        max-height: 300px;
+        max-height: 200px;
         overflow-y: auto;
-        border: 1px solid #dee2e6;
-        border-radius: 5px;
-        margin: 20px 0;
-        padding: 10px;
+        margin-bottom: 20px;
     }
-
     .placement-item {
         display: flex;
         align-items: center;
         padding: 10px;
-        border-bottom: 1px solid #eee;
+        background: #f8f9fa;
+        border-radius: 12px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--primary);
+    }
+    .placement-emoji { font-size: 1.5rem; margin-right: 10px; }
+    .placement-info { flex: 1; font-size: 0.9rem; }
+    .placement-remove { background: none; border: none; cursor: pointer; font-size: 1.2rem; color: #dc3545; }
+
+    /* Formulaire */
+    .form-label { font-weight: 600; color: #495057; font-size: 0.9rem; margin-bottom: 5px; }
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+    }
+    .form-control:disabled, .form-select:disabled {
+        background-color: #e9ecef;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(40,167,69,0.1);
     }
 
-    .placement-emoji {
-        font-size: 1.5rem;
-        margin-right: 10px;
-    }
-
-    .placement-info {
-        flex: 1;
-    }
-
-    .placement-remove {
-        background: none;
+    .btn-save {
+        width: 100%;
+        padding: 15px;
+        background: var(--primary);
+        color: white;
         border: none;
-        color: var(--danger);
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 700;
         cursor: pointer;
-        font-size: 1.2rem;
+        transition: 0.3s;
+    }
+    .btn-save:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(40,167,69,0.3);
+    }
+    .btn-cancel {
+        text-align: center;
+        display: block;
+        margin-top: 10px;
+        color: #6c757d;
+        text-decoration: none;
+        font-size: 0.9rem;
     }
 
-    .action-buttons {
-        display: flex;
-        gap: 10px;
-        margin-top: 20px;
+    @media (max-width: 992px) {
+        .edit-container { grid-template-columns: 1fr; }
+        .map-wrapper { height: 400px; position: relative; top: 0; }
     }
-
-    .btn {
-        flex: 1;
-        padding: 10px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    .btn-success { background: #28a745; color: white; }
-    .btn-secondary { background: #6c757d; color: white; }
-
-    .option-fruit { color: #2d6a4f; }
-    .option-variete { color: #6c757d; padding-left: 15px; font-style: italic; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>✏️ Placer des cultures sur "{{ figure.name }}"</h1>
-</div>
+<div class="edit-container">
 
-    <div class="main-container">
-        <!-- Carte -->
-        <div class="map-column">
-            <div id="map-container">
-                <div id="map"></div>
+    <!-- COLONNE GAUCHE : LA CARTE -->
+    <div class="map-wrapper">
+        <div id="map"></div>
+    </div>
+
+    <!-- COLONNE DROITE : LE FORMULAIRE -->
+    <div class="control-panel">
+
+        <!-- CARTE 1 : Ajouter des cultures -->
+        <div class="bento-card">
+            <h3>🌱 Ajouter des cultures</h3>
+
+            <div class="selector-group">
+                <h4>🍎 Fruits</h4>
+                <select id="fruit-select" class="culture-select">
+                    <option value="">-- Choisir un fruit --</option>
+                    {% for fruit in fruits %}
+                    <optgroup label="🍎 {{ fruit.nom }}">
+                        <option value="fruit_{{ fruit.id }}" data-type="fruit" data-id="{{ fruit.id }}" data-nom="{{ fruit.nom }}" data-emoji="🍎">
+                            🍎 {{ fruit.nom }}
+                        </option>
+                        {% for variete in fruit.varietes_m2m.all %}
+                        <option value="variete_{{ variete.id }}" data-type="variete" data-id="{{ variete.id }}" data-nom="{{ variete.nom }}" data-culture="{{ fruit.nom }}" data-emoji="{{ variete.emoji|default:'🌱' }}">
+                            &nbsp;&nbsp;&nbsp;🌱 {{ variete.nom }}
+                        </option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+                <button class="btn-add" id="add-fruit-btn" disabled>🍎 Prêt à placer</button>
+            </div>
+
+            <div class="selector-group">
+                <h4>🥕 Légumes</h4>
+                <select id="vegetable-select" class="culture-select">
+                    <option value="">-- Choisir un légume --</option>
+                    {% for vegetable in vegetables %}
+                    <optgroup label="🥬 {{ vegetable.nom }}">
+                        <option value="vegetable_{{ vegetable.id }}" data-type="vegetable" data-id="{{ vegetable.id }}" data-nom="{{ vegetable.nom }}" data-emoji="🥬">
+                            🥬 {{ vegetable.nom }}
+                        </option>
+                        {% for variete in vegetable.varietes_m2m.all %}
+                        <option value="variete_{{ variete.id }}" data-type="variete" data-id="{{ variete.id }}" data-nom="{{ variete.nom }}" data-culture="{{ vegetable.nom }}" data-emoji="{{ variete.emoji|default:'🌱' }}">
+                            &nbsp;&nbsp;&nbsp;🌱 {{ variete.nom }}
+                        </option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+                <button class="btn-add" id="add-vegetable-btn" disabled>🥕 Prêt à placer</button>
+            </div>
+
+            <p style="font-size: 0.8rem; color: #6c757d; text-align: center; margin-top: 15px;">
+                👆 Sélectionnez une culture puis cliquez sur la carte
+            </p>
+        </div>
+
+        <!-- CARTE 2 : Cultures placées -->
+        <div class="bento-card">
+            <h3>📍 Cultures placées</h3>
+            <div class="placements-list" id="placements-list">
+                <p class="text-muted text-center small">Aucune culture placée</p>
             </div>
         </div>
 
-        <div class="control-column">
-            <div class="form-card">
-                <h3>🌱 Ajouter des cultures</h3>
+        <!-- CARTE 3 : Paramètres de la parcelle -->
+        <div class="bento-card">
+            <h3>⚙️ Paramètres de la parcelle</h3>
 
-                <!-- Sélecteur de fruits -->
-                <div class="selector-group">
-                    <h4>🍎 Fruits</h4>
-                    <select id="fruit-select" class="culture-select">
-                        <option value="">-- Choisir un fruit --</option>
-                        {% for fruit in fruits %}
-                        <optgroup label="🍎 {{ fruit.nom }}">
-                            <!-- Option fruit générique (sans variété) -->
-                            <option value="fruit_{{ fruit.id }}"
-                                    data-type="fruit"
-                                    data-id="{{ fruit.id }}"
-                                    data-nom="{{ fruit.nom }}"
-                                    data-saison="{{ fruit.saison }}"
-                                    data-prix="{{ fruit.prix }}"
-                                    data-emoji="🍎">
-                                🍎 {{ fruit.nom }}
-                            </option>
-                            <!-- Variétés du fruit (triées par ordre alphabétique) -->
-                            {% for variete in fruit.varietes_m2m.all %}
-                            <option value="variete_{{ variete.id }}"
-                                    data-type="variete"
-                                    data-id="{{ variete.id }}"
-                                    data-nom="{{ variete.nom }}"
-                                    data-culture="{{ fruit.nom }}"
-                                    data-saison="{{ variete.saison|default:fruit.saison }}"
-                                    data-prix="{{ fruit.prix }}"
-                                    data-emoji="{{ variete.emoji|default:fruit.get_emoji }}">
-                                &nbsp;&nbsp;&nbsp;🌱 {{ variete.nom }}
-                            </option>
-                            {% endfor %}
-                        </optgroup>
-                        {% endfor %}
-                    </select>
-                    <button class="btn-add" id="add-fruit-btn" disabled>
-                        🍎 Prêt à placer
-                    </button>
+            <form method="post" action="{% url 'vegetables_fruits:edit_figure' figure.id %}" id="edit-form">
+                {% csrf_token %}
+                <input type="hidden" name="crops_data" id="crops-data" value="">
+
+                <!-- Exposition -->
+                <div class="mb-4">
+                    <label class="form-label">☀️ Exposition au soleil</label>
+                    {% if figure.parcelle_set.first.exposition and figure.parcelle_set.first.exposition != 'non_defini' %}
+                        <select class="form-select" disabled>
+                            <option value="plein_soleil" {% if figure.parcelle_set.first.exposition == 'plein_soleil' %}selected{% endif %}>☀️ Plein soleil (6h+)</option>
+                            <option value="mi_ombre" {% if figure.parcelle_set.first.exposition == 'mi_ombre' %}selected{% endif %}>🌤️ Mi-ombre (4-6h)</option>
+                            <option value="ombre" {% if figure.parcelle_set.first.exposition == 'ombre' %}selected{% endif %}>🌥️ Ombre (<4h)</option>
+                        </select>
+                        <input type="hidden" name="exposition" value="{{ figure.parcelle_set.first.exposition }}">
+                        <small class="text-muted d-block mt-1" style="font-size:0.75rem;">🔒 Défini lors de la création.</small>
+                    {% else %}
+                        <select name="exposition" id="exposition" class="form-select">
+                            <option value="plein_soleil">☀️ Plein soleil (6h+)</option>
+                            <option value="mi_ombre">🌤️ Mi-ombre (4-6h)</option>
+                            <option value="ombre">🌥️ Ombre (<4h)</option>
+                            <option value="non_defini" selected>❓ Non défini</option>
+                        </select>
+                    {% endif %}
                 </div>
 
-                <!-- Sélecteur de légumes -->
-                <div class="selector-group">
-                    <h4>🥕 Légumes</h4>
-                    <select id="vegetable-select" class="culture-select">
-                        <option value="">-- Choisir un légume --</option>
-                        {% for vegetable in vegetables %}
-                        <optgroup label="🥬 {{ vegetable.nom }}">
-                            <!-- Option légume générique (sans variété) -->
-                            <option value="vegetable_{{ vegetable.id }}"
-                                    data-type="vegetable"
-                                    data-id="{{ vegetable.id }}"
-                                    data-nom="{{ vegetable.nom }}"
-                                    data-saison="{{ vegetable.saison }}"
-                                    data-prix="{{ vegetable.prix }}"
-                                    data-emoji="🥬">
-                                🥬 {{ vegetable.nom }}
-                            </option>
-                            <!-- Variétés du légume (triées par ordre alphabétique) -->
-                            {% for variete in vegetable.varietes_m2m.all %}
-                            <option value="variete_{{ variete.id }}"
-                                    data-type="variete"
-                                    data-id="{{ variete.id }}"
-                                    data-nom="{{ variete.nom }}"
-                                    data-culture="{{ vegetable.nom }}"
-                                    data-saison="{{ variete.saison|default:vegetable.saison }}"
-                                    data-prix="{{ vegetable.prix }}"
-                                    data-emoji="{{ variete.emoji|default:vegetable.get_emoji }}">
-                                &nbsp;&nbsp;&nbsp;🌱 {{ variete.nom }}
-                            </option>
-                            {% endfor %}
-                        </optgroup>
-                        {% endfor %}
-                    </select>
-                    <button class="btn-add" id="add-vegetable-btn" disabled>
-                        🥕 Prêt à placer
-                    </button>
-                </div>
-
-                <p style="color: var(--primary); font-size:0.9rem; text-align:center;">
-                    👆 Sélectionnez une culture puis cliquez sur la carte
-                </p>
-
-                <!-- Liste des placements -->
-                <h4>📍 Cultures placées</h4>
-                <div class="placements-list" id="placements-list">
-                    <p class="text-muted">Aucune culture placée</p>
-                </div>
-
-                <!-- FORMULAIRE -->
-                <form method="post" action="{% url 'vegetables_fruits:edit_figure' figure.id %}" id="edit-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="crops_data" id="crops-data" value="">
-
-                    <!-- Exposition au soleil -->
-                    <div class="form-group mb-3">
-                        <label for="exposition" class="form-label fw-bold">
-                            <i class="bi bi-sun-fill"></i> Exposition au soleil
-                        </label>
-
-                        {% if figure.parcelle_set.first.exposition and figure.parcelle_set.first.exposition != 'non_defini' %}
-                            <select class="form-select" disabled>
-                                <option value="plein_soleil" {% if figure.parcelle_set.first.exposition == 'plein_soleil' %}selected{% endif %}>☀️ Plein soleil (6h+)</option>
-                                <option value="mi_ombre" {% if figure.parcelle_set.first.exposition == 'mi_ombre' %}selected{% endif %}>🌤️ Mi-ombre (4-6h)</option>
-                                <option value="ombre" {% if figure.parcelle_set.first.exposition == 'ombre' %}selected{% endif %}>🌥️ Ombre (<4h)</option>
-                            </select>
-                            <input type="hidden" name="exposition" value="{{ figure.parcelle_set.first.exposition }}">
-                            <small class="text-muted d-block mt-1">🔒 L'exposition a été définie lors de la création.</small>
-                        {% else %}
-                            <select name="exposition" id="exposition" class="form-select">
-                                <option value="plein_soleil">☀️ Plein soleil (6h+)</option>
-                                <option value="mi_ombre">🌤️ Mi-ombre (4-6h)</option>
-                                <option value="ombre">🌥️ Ombre (<4h)</option>
-                                <option value="non_defini" selected>❓ Non défini</option>
-                            </select>
-                            <small class="text-muted">Choisissez l'exposition de votre parcelle</small>
-                        {% endif %}
-                    </div>
-
-
-                    <!-- TYPE DE SOL -->
-                    <div class="form-group">
-                        <label class="form-label fw-bold">🌍 Type de sol</label>
-
-                        {% if figure.parcelle_set.first.type_sol %}
-                            <select class="form-control" disabled>
-                                <option value="argileux" {% if figure.parcelle_set.first.type_sol == 'argileux' %}selected{% endif %}>Argileux</option>
-                                <option value="sableux" {% if figure.parcelle_set.first.type_sol == 'sableux' %}selected{% endif %}>Sableux</option>
-                                <option value="limoneux" {% if figure.parcelle_set.first.type_sol == 'limoneux' %}selected{% endif %}>Limoneux</option>
-                                <option value="humifère" {% if figure.parcelle_set.first.type_sol == 'humifère' %}selected{% endif %}>Humifère</option>
-                                <option value="calcaire" {% if figure.parcelle_set.first.type_sol == 'calcaire' %}selected{% endif %}>Calcaire</option>
-                                <option value="autre" {% if figure.parcelle_set.first.type_sol == 'autre' %}selected{% endif %}>Autre</option>
-                            </select>
-                            <input type="hidden" name="type_sol" value="{{ figure.parcelle_set.first.type_sol }}">
-                            <small class="text-muted d-block mt-1">🔒 Le type de sol a été défini lors de la création et ne peut plus être modifié.</small>
-                        {% else %}
-                            <!-- Ton formulaire normal (radios + select) -->
-                            <div class="mb-2">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="sol_mode" id="sol_manuel" value="manuel" checked onchange="toggleSolMode()">
-                                    <label class="form-check-label" for="sol_manuel">Je connais mon sol</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="sol_mode" id="sol_auto" value="auto" onchange="toggleSolMode()">
-                                    <label class="form-check-label" for="sol_auto">Estimez-le (via ma région)</label>
-                                </div>
+                <!-- Type de sol -->
+                <div class="mb-4">
+                    <label class="form-label">🌍 Type de sol</label>
+                    {% if figure.parcelle_set.first.type_sol %}
+                        <select class="form-select" disabled>
+                            <option value="argileux" {% if figure.parcelle_set.first.type_sol == 'argileux' %}selected{% endif %}>Argileux</option>
+                            <option value="sableux" {% if figure.parcelle_set.first.type_sol == 'sableux' %}selected{% endif %}>Sableux</option>
+                            <option value="limoneux" {% if figure.parcelle_set.first.type_sol == 'limoneux' %}selected{% endif %}>Limoneux</option>
+                            <option value="humifère" {% if figure.parcelle_set.first.type_sol == 'humifère' %}selected{% endif %}>Humifère</option>
+                            <option value="calcaire" {% if figure.parcelle_set.first.type_sol == 'calcaire' %}selected{% endif %}>Calcaire</option>
+                            <option value="autre" {% if figure.parcelle_set.first.type_sol == 'autre' %}selected{% endif %}>Autre</option>
+                        </select>
+                        <input type="hidden" name="type_sol" value="{{ figure.parcelle_set.first.type_sol }}">
+                        <small class="text-muted d-block mt-1" style="font-size:0.75rem;">🔒 Défini lors de la création.</small>
+                    {% else %}
+                        <div class="d-flex gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sol_mode" id="sol_manuel" value="manuel" checked onchange="toggleSolMode()">
+                                <label class="form-check-label small" for="sol_manuel">Manuel</label>
                             </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sol_mode" id="sol_auto" value="auto" onchange="toggleSolMode()">
+                                <label class="form-check-label small" for="sol_auto">Auto (région)</label>
+                            </div>
+                        </div>
+                        <select name="type_sol" id="type_sol" class="form-select">
+                            <option value="">-- Sélectionnez --</option>
+                            <option value="argileux">Argileux</option>
+                            <option value="sableux">Sableux</option>
+                            <option value="limoneux">Limoneux</option>
+                            <option value="humifère">Humifère</option>
+                            <option value="calcaire">Calcaire</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    {% endif %}
+                </div>
 
-                            <select name="type_sol" id="type_sol" class="form-control">
-                                <option value="">-- Sélectionnez --</option>
-                                <option value="argileux">Argileux (terre qui colle)</option>
-                                <option value="sableux">Sableux (terre qui sable)</option>
-                                <option value="limoneux">Limoneux (terre légère et fertile)</option>
-                                <option value="humifère">Humifère (terre noire, riche en humus)</option>
-                                <option value="calcaire">Calcaire (terre blanchâtre)</option>
-                                <option value="autre">Autre / Je ne sais pas</option>
-                            </select>
-                        {% endif %}
-                    </div>
+                <!-- Nom et Description -->
+                <div class="mb-3">
+                    <label class="form-label">🏷️ Nom de la parcelle</label>
+                    <input type="text" name="name" value="{{ figure.name }}" class="form-control">
+                </div>
 
-                    <div style="margin: 15px 0;">
-                        <label>Nom de la figure</label>
-                        <input type="text" name="name" value="{{ figure.name }}" class="culture-select">
-                    </div>
+                <div class="mb-4">
+                    <label class="form-label">📝 Description</label>
+                    <textarea name="description" class="form-control" rows="2">{{ figure.description }}</textarea>
+                </div>
 
-                    <div style="margin: 15px 0;">
-                        <label>Description</label>
-                        <textarea name="description" class="culture-select" rows="3">{{ figure.description }}</textarea>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button type="submit" class="btn btn-success">💾 Enregistrer</button>
-                        <a href="{% url 'vegetables_fruits:figure_detail' figure.id %}" class="btn btn-secondary">Annuler</a>
-                    </div>
-                </form>
-            </div>
+                <button type="submit" class="btn-save">💾 Enregistrer les modifications</button>
+                <a href="{% url 'vegetables_fruits:figure_detail' figure.id %}" class="btn-cancel">Annuler</a>
+            </form>
         </div>
     </div>
 </div>
@@ -369,6 +363,13 @@ document.addEventListener('DOMContentLoaded', function() {
     initMap();
     initCrops();
     setupSelectors();
+
+    // ✅ Forcer Leaflet à recalculer sa taille après le chargement (important avec Grid/Flex)
+    setTimeout(() => {
+        if (appState.map) {
+            appState.map.invalidateSize();
+        }
+    }, 500);
 });
 
 function initMap() {
@@ -378,11 +379,8 @@ function initMap() {
     }).addTo(appState.map);
 
     {% if figure.geojson_data %}
-        console.log('✅ Chargement de la figure:', {{ figure.geojson_data|safe }});
-
         try {
             var geojson = {{ figure.geojson_data|safe }};
-
             appState.figureLayer = L.geoJSON(geojson, {
                 style: function(feature) {
                     return {
@@ -408,17 +406,12 @@ function initMap() {
             }).addTo(appState.map);
 
             appState.map.fitBounds(appState.figureLayer.getBounds());
-            console.log('✅ Figure chargée avec succès');
-
         } catch (e) {
             console.error('❌ Erreur de parsing GeoJSON:', e);
         }
-    {% else %}
-        console.log('❌ Aucune donnée GeoJSON pour cette figure');
     {% endif %}
 
     appState.map.on('click', function(e) {
-        console.log('🖱️ Clic sur la carte', e.latlng);
         if (appState.selectedCrop) {
             placeCulture(e.latlng.lat, e.latlng.lng);
         }
@@ -443,14 +436,11 @@ function setupSelectors() {
     fruitSelect.addEventListener('change', function() {
         if (this.value) {
             const opt = this.selectedOptions[0];
-            const type = opt.dataset.type || 'fruit';
-            const nom = opt.dataset.nom;
-
             appState.selectedCrop = {
-                type: type,
+                type: opt.dataset.type || 'fruit',
                 id: parseInt(opt.dataset.id),
-                nom: nom,
-                culture: opt.dataset.culture || nom,
+                nom: opt.dataset.nom,
+                culture: opt.dataset.culture || opt.dataset.nom,
                 emoji: opt.dataset.emoji || '🍎'
             };
             fruitBtn.disabled = false;
@@ -469,14 +459,11 @@ function setupSelectors() {
     vegSelect.addEventListener('change', function() {
         if (this.value) {
             const opt = this.selectedOptions[0];
-            const type = opt.dataset.type || 'vegetable';
-            const nom = opt.dataset.nom;
-
             appState.selectedCrop = {
-                type: type,
+                type: opt.dataset.type || 'vegetable',
                 id: parseInt(opt.dataset.id),
-                nom: nom,
-                culture: opt.dataset.culture || nom,
+                nom: opt.dataset.nom,
+                culture: opt.dataset.culture || opt.dataset.nom,
                 emoji: opt.dataset.emoji || '🥕'
             };
             vegBtn.disabled = false;
@@ -491,9 +478,7 @@ function setupSelectors() {
 }
 
 function placeCulture(lat, lng) {
-    if (!appState.selectedCrop) {
-        return;
-    }
+    if (!appState.selectedCrop) return;
 
     const crop = {
         placement_id: Date.now(),
@@ -506,7 +491,6 @@ function placeCulture(lat, lng) {
     };
 
     appState.crops.push(crop);
-
     addMarker(crop);
     updateList();
 
@@ -520,26 +504,10 @@ function placeCulture(lat, lng) {
     document.getElementById('add-vegetable-btn').textContent = '🥕 Prêt à placer';
 }
 
-const culturePreselect = "{{ culture_preselect|default:'' }}";
-if (culturePreselect) {
-    setTimeout(() => {
-        const select = document.getElementById('culture-select');
-        if (select) {
-            for (let i = 0; i < select.options.length; i++) {
-                if (select.options[i].text.toLowerCase().includes(culturePreselect.toLowerCase())) {
-                    select.value = select.options[i].value;
-                    break;
-                }
-            }
-        }
-        alert(`🌱 La culture "${culturePreselect}" a été pré-sélectionnée !`);
-    }, 500);
-}
-
 function addMarker(crop) {
     const marker = L.marker([crop.lat, crop.lng], {
         icon: L.divIcon({
-            html: `<div style="background:white; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border:3px solid #28a745;">${crop.emoji}</div>`
+            html: `<div style="background:white; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border:3px solid #28a745; box-shadow:0 2px 5px rgba(0,0,0,0.2);">${crop.emoji}</div>`
         })
     }).addTo(appState.map);
 
@@ -562,7 +530,7 @@ function updateList() {
     const list = document.getElementById('placements-list');
 
     if (appState.crops.length === 0) {
-        list.innerHTML = '<p class="text-muted">Aucune culture placée</p>';
+        list.innerHTML = '<p class="text-muted text-center small">Aucune culture placée</p>';
     } else {
         let html = '';
         appState.crops.forEach(crop => {
@@ -571,7 +539,7 @@ function updateList() {
                     <span class="placement-emoji">${crop.emoji}</span>
                     <div class="placement-info">
                         <strong>${crop.name}</strong><br>
-                        <small>${crop.lat.toFixed(4)}, ${crop.lng.toFixed(4)}</small>
+                        <small class="text-muted">${crop.lat.toFixed(4)}, ${crop.lng.toFixed(4)}</small>
                     </div>
                     <button class="placement-remove" onclick="removeCrop(${crop.placement_id})">🗑️</button>
                 </div>
@@ -600,26 +568,18 @@ window.removeCrop = removeCrop;
 
 // ✅ INTERCEPTION DU SUBMIT — ALERTE HORS SAISON
 document.getElementById('edit-form').addEventListener('submit', async function(e) {
-    // Si on est en mode "confirmé" (planter quand même), on laisse passer
-    if (this.dataset.confirmed === 'true') {
-        return; // POST normal
-    }
+    if (this.dataset.confirmed === 'true') return;
 
     e.preventDefault();
-
-    // Sync des crops dans le champ caché
     document.getElementById('crops-data').value = JSON.stringify(appState.crops);
 
     if (!appState.crops || appState.crops.length === 0) {
-        // Rien à vérifier, on envoie directement
         HTMLFormElement.prototype.submit.call(this);
         return;
     }
 
-    // ✅ FILTRE : On ne garde que les cultures qui ne sont PAS dans l'origine
     const nouvellesCultures = appState.crops.filter(crop => !culturesOrigine.includes(crop.name));
 
-    // ✅ S'il n'y a pas de nouvelles cultures, on enregistre sans vérifier
     if (nouvellesCultures.length === 0) {
         HTMLFormElement.prototype.submit.call(this);
         return;
@@ -629,17 +589,13 @@ document.getElementById('edit-form').addEventListener('submit', async function(e
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         const figureId = {{ figure.id }};
 
-        // 1. Vérification des cultures hors saison
         const resp = await fetch('{% url "vegetables_fruits:api_verifier_saison" %}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken,
             },
-            body: JSON.stringify({
-                crops: nouvellesCultures,
-                figure_id: figureId,
-            }),
+            body: JSON.stringify({ crops: nouvellesCultures, figure_id: figureId }),
         });
 
         if (resp.ok) {
@@ -650,8 +606,6 @@ document.getElementById('edit-form').addEventListener('submit', async function(e
             }
         }
 
-        // 2. Vérification du compagnonnage (si pas de souci de saison)
-        // On vérifie la dernière culture ajoutée par rapport aux existantes
         if (nouvellesCultures.length > 0) {
             const derniereCulture = nouvellesCultures[nouvellesCultures.length - 1].name;
             const respComp = await fetch(`/api/verifier-plantation/?culture=${encodeURIComponent(derniereCulture)}&figure_id=${figureId}`);
@@ -659,25 +613,16 @@ document.getElementById('edit-form').addEventListener('submit', async function(e
             if (respComp.ok) {
                 const dataComp = await respComp.json();
                 if (dataComp.success && dataComp.data.statut !== 'securise') {
-                    // On utilise la même modale mais avec les infos du compagnonnage
-                    const alerteComp = [{
-                        name: derniereCulture,
-                        emoji: '🌱',
-                        fenetre: dataComp.data.conseils,
-                        mois_actuel: dataComp.data.message
-                    }];
+                    const alerteComp = [{ name: derniereCulture, emoji: '🌱', fenetre: dataComp.data.conseils, mois_actuel: dataComp.data.message }];
                     afficherModaleHorsSaison(alerteComp, this);
                     return;
                 }
             }
         }
 
-        // Si tout est OK, on soumet
         HTMLFormElement.prototype.submit.call(this);
-
     } catch (err) {
         console.error('❌ Erreur vérifications:', err);
-        // En cas d'erreur réseau, on n'empêche pas la plantation
         HTMLFormElement.prototype.submit.call(this);
     }
 });

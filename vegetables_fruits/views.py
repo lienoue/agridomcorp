@@ -4731,6 +4731,54 @@ def stripe_webhook(request):
     # ============================================================
     return HttpResponse(status=200)
 
+
+@login_required
+def creer_classe(request):
+    if not request.user.is_enseignant:
+        messages.error(request, "Vous n'avez pas les droits pour créer une classe")
+        return redirect('vegetables_fruits:index')
+
+    # ✅ VÉRIFICATION DU QUOTA ENSEIGNANT
+    try:
+        abonnement = request.user.abonnement
+        if abonnement.plan.nom == 'ENSEIGNANT':
+            # Le plan Enseignant de base inclut 1 classe
+            LIMITE_CLASSES = 1
+            if abonnement.classes_utilisees >= LIMITE_CLASSES:
+                messages.warning(
+                    request,
+                    f"🔒 Vous avez atteint votre limite de {LIMITE_CLASSES} classe pour l'abonnement Enseignant de base. "
+                    "Contactez-nous pour ajouter des classes supplémentaires."
+                )
+                return redirect('vegetables_fruits:tarification')
+    except Abonnement.DoesNotExist:
+        # Si pas d'abonnement, on considère qu'il est en mode "essai" ou "gratuit"
+        pass
+
+    if request.method == 'POST':
+        nom = request.POST.get('nom')
+        if nom:
+            classe = Classe.objects.create(
+                nom=nom,
+                enseignant=request.user
+            )
+
+            # ✅ On incrémente le compteur de classes
+            try:
+                abonnement = request.user.abonnement
+                abonnement.classes_utilisees += 1
+                abonnement.save()
+            except Abonnement.DoesNotExist:
+                pass
+
+            messages.success(request, f"✅ Classe '{nom}' créée ! Code d'invitation : {classe.code}")
+            return redirect('vegetables_fruits:dashboard_enseignant')
+        else:
+            messages.error(request, "Veuillez entrer un nom de classe")
+
+    return render(request, 'vegetables_fruits/enseignant/creer_classe.html')
+
+
 def _handle_checkout_completed(session):
     """Traite une session de paiement complétée"""
     user_id = session.get('metadata', {}).get('user_id')

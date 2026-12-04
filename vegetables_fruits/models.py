@@ -1246,6 +1246,11 @@ class Abonnement(models.Model):
         on_delete=models.PROTECT,
         related_name='abonnements'
     )
+    # ✅ NOUVEAU : Compteur de classes utilisées
+    classes_utilisees = models.IntegerField(
+        default=0,
+        help_text="Nombre de classes actives créées par cet enseignant"
+    )
     statut = models.CharField(max_length=10, choices=STATUT_CHOICES, default='ESSAI')
     frequence = models.CharField(max_length=10, choices=FREQUENCE_CHOICES, default='MENSUEL')
 
