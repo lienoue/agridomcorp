@@ -5,8 +5,8 @@
 
 {% block extra_css %}
 <style>
-    .pricing-container { max-width: 1300px; margin: 0 auto; padding: 40px 20px; }
-    .pricing-header { text-align: center; margin-bottom: 40px; }
+    .pricing-container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .pricing-header { text-align: center; margin-bottom: 30px; }
     .pricing-header h1 { font-size: 2.5rem; color: #2d6a4f; margin-bottom: 10px; font-weight: 800; }
     .pricing-header p { color: #6c757d; font-size: 1.1rem; }
 
@@ -18,20 +18,79 @@
     .toggle-switch .slider { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; background: white; border-radius: 50%; transition: 0.3s; }
     .toggle-switch.active .slider { left: 30px; }
 
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 25px; margin-top: 30px; }
+    /* =========================================
+       FAQ (Centrée au-dessus)
+       ========================================= */
+    .faq-section {
+        max-width: 900px;
+        margin: 40px auto 60px;
+        padding: 0 20px;
+        text-align: center;
+    }
+    .faq-section h2 {
+        color: #2d6a4f;
+        font-weight: 800;
+        margin-bottom: 30px;
+        font-size: 1.8rem;
+    }
+    .faq-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        text-align: left;
+    }
+    .faq-item {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        border: 1px solid #f0f0f0;
+    }
+    .faq-item h4 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1b4332;
+        margin-bottom: 8px;
+    }
+    .faq-item p {
+        color: #6c757d;
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
 
-    .pricing-card { background: white; border-radius: 20px; padding: 30px 25px; box-shadow: 0 5px 25px rgba(0,0,0,0.08); transition: 0.3s; border: 2px solid transparent; position: relative; display: flex; flex-direction: column; }
+    /* =========================================
+       GRILLE DES ABONNEMENTS (4 colonnes)
+       ========================================= */
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* ✅ 4 colonnes fixes sur desktop */
+        gap: 20px;
+        margin-top: 30px;
+        align-items: stretch; /* Pour que toutes les cartes aient la même hauteur */
+    }
+
+    /* Responsive : 2 colonnes sur tablette, 1 sur mobile */
+    @media (max-width: 1200px) {
+        .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .pricing-grid { grid-template-columns: 1fr; }
+        .faq-grid { grid-template-columns: 1fr; }
+    }
+
+    .pricing-card { background: white; border-radius: 20px; padding: 25px 20px; box-shadow: 0 5px 25px rgba(0,0,0,0.08); transition: 0.3s; border: 2px solid transparent; position: relative; display: flex; flex-direction: column; }
     .pricing-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
     .pricing-card.popular { border-color: #2d6a4f; background: #f8fffa; }
-    .pricing-card.popular .badge-popular { position: absolute; top: -12px; right: 20px; background: #2d6a4f; color: white; padding: 4px 16px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .pricing-card.popular .badge-popular { position: absolute; top: -12px; right: 20px; background: #2d6a4f; color: white; padding: 4px 16px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
     .pricing-card.locked { opacity: 0.85; border-color: #e9ecef; }
 
-    .pricing-card .plan-icon { font-size: 2.5rem; margin-bottom: 10px; }
-    .pricing-card .plan-name { font-size: 1.3rem; font-weight: 700; color: #2d6a4f; margin-bottom: 5px; }
-    .pricing-card .plan-subtitle { font-size: 0.9rem; color: #6c757d; margin-bottom: 15px; }
-    .pricing-card .price { font-size: 2.5rem; font-weight: 700; color: #2d6a4f; margin-bottom: 5px; }
-    .pricing-card .price small { font-size: 1rem; font-weight: 400; color: #6c757d; }
-    .pricing-card .price-annuel { font-size: 1rem; color: #6c757d; margin-bottom: 15px; }
+    .pricing-card .plan-icon { font-size: 2rem; margin-bottom: 10px; }
+    .pricing-card .plan-name { font-size: 1.2rem; font-weight: 700; color: #2d6a4f; margin-bottom: 5px; }
+    .pricing-card .plan-subtitle { font-size: 0.85rem; color: #6c757d; margin-bottom: 15px; min-height: 40px; }
+    .pricing-card .price { font-size: 2rem; font-weight: 700; color: #2d6a4f; margin-bottom: 5px; }
+    .pricing-card .price small { font-size: 0.9rem; font-weight: 400; color: #6c757d; }
+    .pricing-card .price-annuel { font-size: 0.9rem; color: #6c757d; margin-bottom: 15px; }
     .pricing-card .price-annuel strong { color: #2d6a4f; }
 
     .pricing-card .badge-reduction { display: inline-block; background: #ff6b6b; color: white; padding: 2px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; margin-bottom: 10px; }
@@ -40,20 +99,20 @@
     .pricing-card .badge-appat { display: inline-block; background: #ff6b6b; color: white; padding: 2px 12px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; margin-left: 5px; }
 
     .pricing-card .features { list-style: none; padding: 0; margin: 20px 0; flex: 1; }
-    .pricing-card .features li { padding: 8px 0; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: #495057; cursor: help; position: relative; }
+    .pricing-card .features li { padding: 6px 0; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #495057; cursor: help; position: relative; }
     .pricing-card .features li:last-child { border-bottom: none; }
-    .pricing-card .features li .icon { font-size: 1.1rem; min-width: 24px; text-align: center; }
-    .pricing-card .features li .tooltip-text { visibility: hidden; opacity: 0; position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); background: #343a40; color: white; padding: 8px 14px; border-radius: 8px; font-size: 0.75rem; font-weight: 400; width: 240px; text-align: center; transition: 0.2s; z-index: 10; pointer-events: none; }
+    .pricing-card .features li .icon { font-size: 1rem; min-width: 20px; text-align: center; }
+    .pricing-card .features li .tooltip-text { visibility: hidden; opacity: 0; position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); background: #343a40; color: white; padding: 8px 14px; border-radius: 8px; font-size: 0.75rem; font-weight: 400; width: 220px; text-align: center; transition: 0.2s; z-index: 10; pointer-events: none; }
     .pricing-card .features li .tooltip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #343a40; }
     .pricing-card .features li:hover .tooltip-text { visibility: visible; opacity: 1; }
     .pricing-card .features li .feature-name { flex: 1; }
     .pricing-card .features li .feature-name.disabled { color: #6c757d; }
-    .pricing-card .features li.highlight { background: #f0fff4; border-radius: 8px; padding: 8px 12px; margin: 4px 0; border-left: 3px solid #28a745; }
+    .pricing-card .features li.highlight { background: #f0fff4; border-radius: 8px; padding: 6px 8px; margin: 4px 0; border-left: 3px solid #28a745; }
     .pricing-card .features li.highlight .feature-name { color: #28a745; font-weight: 600; }
-    .pricing-card .features li.exclusif { background: #e8f4fd; border-radius: 8px; padding: 8px 12px; margin: 4px 0; border-left: 3px solid #17a2b8; }
+    .pricing-card .features li.exclusif { background: #e8f4fd; border-radius: 8px; padding: 6px 8px; margin: 4px 0; border-left: 3px solid #17a2b8; }
     .pricing-card .features li.exclusif .feature-name { color: #17a2b8; font-weight: 600; }
 
-    .pricing-card .btn-cta { display: block; text-align: center; padding: 12px; border-radius: 50px; font-weight: 600; border: none; cursor: pointer; transition: 0.3s; text-decoration: none; margin-top: 10px; }
+    .pricing-card .btn-cta { display: block; text-align: center; padding: 10px; border-radius: 50px; font-weight: 600; border: none; cursor: pointer; transition: 0.3s; text-decoration: none; margin-top: 10px; font-size: 0.9rem; }
     .pricing-card .btn-cta.btn-primary { background: #2d6a4f; color: white; }
     .pricing-card .btn-cta.btn-primary:hover { background: #1b4332; }
     .pricing-card .btn-cta.btn-outline { background: transparent; color: #2d6a4f; border: 2px solid #2d6a4f; }
@@ -63,32 +122,20 @@
     .pricing-card .note-enseignant a { color: #2d6a4f; text-decoration: none; font-weight: 600; }
     .pricing-card .frais-info { margin-top: 8px; font-size: 0.7rem; color: #6c757d; text-align: center; }
 
-    .appat-badge-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-
-    .section-title { font-size: 0.75rem; text-transform: uppercase; color: #6c757d; font-weight: 700; letter-spacing: 0.5px; margin: 15px 0 5px 0; padding-top: 10px; border-top: 1px solid #f0f0f0; }
-
-    /* FAQ */
-    .faq-section { max-width: 800px; margin: 60px auto; padding: 0 20px; }
-    .faq-section h2 { text-align: center; color: #2d6a4f; font-weight: 800; margin-bottom: 40px; }
-    .faq-item { background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    .faq-item h4 { font-size: 1.1rem; font-weight: 700; color: #1b4332; margin-bottom: 10px; }
-    .faq-item p { color: #6c757d; margin: 0; font-size: 0.95rem; line-height: 1.6; }
-
-    @media (max-width: 768px) {
-        .pricing-grid { grid-template-columns: 1fr; }
-        .pricing-header h1 { font-size: 1.8rem; }
-    }
+    .section-title { font-size: 0.7rem; text-transform: uppercase; color: #6c757d; font-weight: 700; letter-spacing: 0.5px; margin: 12px 0 5px 0; padding-top: 8px; border-top: 1px solid #f0f0f0; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="pricing-container">
 
+    <!-- En-tête -->
     <div class="pricing-header">
         <h1>💰 Choisissez votre formule</h1>
         <p>Des outils adaptés à tous les profils, du jardinier amateur à l'enseignant</p>
     </div>
 
+    <!-- Toggle Mensuel / Annuel -->
     <div class="toggle-container">
         <span class="active" id="labelMensuel">Mensuel</span>
         <div class="toggle-switch active" id="toggleSwitch" onclick="togglePricing()">
@@ -97,8 +144,31 @@
         <span id="labelAnnuel">Annuel <span class="badge-reduction">-17%</span></span>
     </div>
 
-    <div class="pricing-grid">
+    <!-- FAQ -->
+    <section class="faq-section">
+        <h2>Questions fréquentes</h2>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h4>Puis-je annuler à tout moment ?</h4>
+                <p>Oui, tous nos abonnements sont sans engagement. Vous pouvez annuler en un clic depuis votre espace personnel.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Y a-t-il un essai gratuit ?</h4>
+                <p>Oui, le plan Gratuit vous permet de découvrir l'application sans limite de temps.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Comment fonctionne le parrainage ?</h4>
+                <p>Invitez un ami avec votre code. S'il s'abonne, vous gagnez 1 mois de Premium gratuit.</p>
+            </div>
+            <div class="faq-item">
+                <h4>Les élèves doivent-ils payer ?</h4>
+                <p>Non. Les élèves rattachés à une classe d'un enseignant abonné accèdent gratuitement à toutes les fonctionnalités.</p>
+            </div>
+        </div>
+    </section>
 
+    <!-- Grille des 4 abonnements -->
+    <div class="pricing-grid">
         {% for plan in plans %}
         <div class="pricing-card {% if plan.nom == 'PREMIUM' %}popular{% endif %} {% if plan.nom == 'ENSEIGNANT' and not user.is_enseignant %}locked{% endif %}">
 
@@ -115,17 +185,17 @@
 
             <div class="plan-name">{{ plan.get_nom_display }}</div>
             <div class="plan-subtitle">
-                {% if plan.nom == 'GRATUIT' %}Pour découvrir l'agriculture
-                {% elif plan.nom == 'BASIQUE' %}Pour les jardiniers réguliers
-                {% elif plan.nom == 'PREMIUM' %}La solution complète
-                {% else %}La solution pédagogique{% endif %}
+                {% if plan.nom == 'GRATUIT' %}Pour découvrir
+                {% elif plan.nom == 'BASIQUE' %}Jardiniers réguliers
+                {% elif plan.nom == 'PREMIUM' %}Solution complète
+                {% else %}Solution pédagogique{% endif %}
             </div>
 
             {% if plan.nom == 'ENSEIGNANT' and not user.is_enseignant %}
                 <div class="price" style="color: #6c757d;">
-                    <span style="font-size:1.5rem;">{{ plan.prix_mensuel }}€</span> <small>/mois</small>
+                    <span style="font-size:1.2rem;">{{ plan.prix_mensuel }}€</span> <small>/mois</small>
                 </div>
-                <span class="badge-locked">🔒 Réservé aux enseignants</span>
+                <span class="badge-locked">🔒 Enseignants</span>
             {% else %}
                 <div class="price" id="price-{{ plan.nom|lower }}">{{ plan.prix_mensuel }}€ <small>/mois</small></div>
                 {% if plan.prix_annuel > 0 %}
@@ -134,75 +204,47 @@
             {% endif %}
 
             <ul class="features">
-                <li class="section-title">Cultures & Parcelles</li>
+                <li class="section-title">Cultures</li>
                 <li><span class="icon">✅</span><span class="feature-name">{{ plan.max_parcelles }} parcelles</span></li>
-                <li><span class="icon">✅</span><span class="feature-name">Météo par parcelle</span></li>
-                <li><span class="icon">✅</span><span class="feature-name">Calendrier des semis</span></li>
-                <li><span class="icon">✅</span><span class="feature-name">Fiches publiques des cultures</span></li>
+                <li><span class="icon">✅</span><span class="feature-name">Météo</span></li>
+                <li><span class="icon">✅</span><span class="feature-name">Calendrier</span></li>
 
                 {% if plan.nom != 'GRATUIT' %}
                 <li class="section-title">Suivi</li>
-                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Journal de bord</span></li>
-                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Besoins en eau</span></li>
+                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Journal</span></li>
+                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Eau</span></li>
                 <li class="highlight"><span class="icon">✅</span><span class="feature-name">Parrainage</span></li>
                 {% endif %}
 
                 {% if plan.nom == 'PREMIUM' or plan.nom == 'ENSEIGNANT' %}
                 <li class="section-title">Expertise</li>
                 <li class="highlight"><span class="icon">🚑</span><span class="feature-name">SOS Plante</span></li>
-                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Gestion des maladies</span></li>
+                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Maladies</span></li>
                 <li class="highlight"><span class="icon">✅</span><span class="feature-name">Compagnonnage</span></li>
-                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Statistiques avancées</span></li>
+                <li class="highlight"><span class="icon">✅</span><span class="feature-name">Stats</span></li>
                 {% endif %}
 
                 {% if plan.nom == 'ENSEIGNANT' %}
-                <li class="section-title">Exclusif Enseignant</li>
-                <li class="exclusif"><span class="icon">✅</span><span class="feature-name">1 classe incluse</span></li>
-                <li class="exclusif"><span class="icon">✅</span><span class="feature-name">Défis de classe</span></li>
+                <li class="section-title">Exclusif</li>
+                <li class="exclusif"><span class="icon">✅</span><span class="feature-name">1 classe</span></li>
+                <li class="exclusif"><span class="icon">✅</span><span class="feature-name">Défis</span></li>
                 <li class="exclusif"><span class="icon">✅</span><span class="feature-name">Forum école</span></li>
-                <li class="exclusif"><span class="icon">✅</span><span class="feature-name">Export CSV / PDF</span></li>
                 {% endif %}
             </ul>
 
             {% if plan.nom == 'ENSEIGNANT' and not user.is_enseignant %}
                 <button type="button" class="btn-cta btn-primary" onclick="ouvrirModaleDevis()">
-                    📄 Demander un devis
+                    📄 Devis
                 </button>
             {% else %}
                 <a href="{% url 'vegetables_fruits:create_checkout_session' %}?plan={{ plan.nom|lower }}" class="btn-cta {% if plan.nom == 'PREMIUM' %}btn-primary{% else %}btn-outline{% endif %}">
                     {% if plan.nom == 'GRATUIT' %}S'inscrire{% else %}Commencer{% endif %}
                 </a>
             {% endif %}
-            <div class="frais-info">💳 Frais de transaction inclus</div>
         </div>
         {% endfor %}
     </div>
 </div>
-
-<!-- FAQ -->
-<section class="faq-section">
-    <h2>Questions fréquentes</h2>
-
-    <div class="faq-item">
-        <h4>Puis-je annuler à tout moment ?</h4>
-        <p>Oui, tous nos abonnements sont sans engagement. Vous pouvez annuler en un clic depuis votre espace personnel. Vous garderez l'accès jusqu'à la fin de la période payée.</p>
-    </div>
-
-    <div class="faq-item">
-        <h4>Y a-t-il un essai gratuit ?</h4>
-        <p>Oui, le plan Gratuit vous permet de découvrir l'application sans limite de temps. Vous pouvez passer au plan supérieur quand vous le souhaitez.</p>
-    </div>
-
-    <div class="faq-item">
-        <h4>Comment fonctionne le parrainage ?</h4>
-        <p>Invitez un ami avec votre code. S'il s'abonne, vous gagnez 1 mois de Premium gratuit. Cumulable à l'infini !</p>
-    </div>
-
-    <div class="faq-item">
-        <h4>Les élèves doivent-ils payer ?</h4>
-        <p>Non. Les élèves rattachés à une classe d'un enseignant abonné accèdent gratuitement à toutes les fonctionnalités de l'espace élève.</p>
-    </div>
-</section>
 
 <!-- Modale Devis -->
 <div id="modalDevis" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; overflow-y: auto;">
